@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COFFEE PAY & WALLET — Login, Card, bKash/Nagad/Bank/USDT</title>
+  <style>
+    :root {
+      --bg: #0e0a08;
+      --card: #19120e;
+      --card-2: #241a14;
+      --gold: #eab308;
+      --coffee: #c27849;
+      --cream: #f8f1e7;
+      --muted: #a6958b;
+      --green: #10b981;
+      --red: #f43f5e;
+      --blue: #38bdf8;
+      --border: #33251d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #231710 0%, var(--bg) 65%);
+      color: var(--cream);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 18px 14px 44px;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-box {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), var(--coffee));
+      color: #120c08;
+      font-weight: 900;
+      display: grid; place-items: center;
+      font-size: 1.15rem;
+    }
+    .brand h1 { font-size: 1.08rem; color: var(--gold); }
+    .brand p { font-size: 0.74rem; color: var(--muted); }
+
+    .status-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+    }
+    .badge.ok { color: var(--green); border-color: rgba(16, 185, 129, 0.4); }
+    .badge.warn { color: var(--gold); border-color: rgba(234, 179, 8, 0.4); }
+    .badge.unlim { color: var(--blue); border-color: rgba(56, 189, 248, 0.45); }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--coffee)); color: #120c08; }
+    .btn-green { background: var(--green); color: #062116; }
+    .btn-blue { background: var(--blue); color: #061b29; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-ghost { background: var(--card-2); color: var(--cream); border: 1px solid var(--border); }
+
+    /* Login Screen */
+    .login-wrap {
+      max-width: 440px;
+      margin: 32px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .login-wrap h2 { color: var(--gold); margin-bottom: 6px; }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin: 11px 0 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #120c09;
+      color: var(--cream);
+      font-size: 0.88rem;
+    }
+
+    /* Dashboard Grid */
+    .grid-top {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 880px) { .grid-top { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .panel-title { font-size: 0.96rem; font-weight: 800; color: var(--gold); }
+
+    .bal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .bal-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+    }
+    .bal-box .lbl { font-size: 0.74rem; color: var(--muted); }
+    .bal-box .val { font-size: 1.22rem; font-weight: 900; margin-top: 4px; color: var(--cream); }
+
+    .control-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Virtual Card */
+    .virtual-card {
+      background: linear-gradient(135deg, #3b2314 0%, #17100c 55%, #5c371c 100%);
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      border-radius: 16px;
+      padding: 18px;
+      position: relative;
+      min-height: 185px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; }
+    .card-brand { font-weight: 900; color: var(--gold); letter-spacing: 0.6px; }
+    .card-num { font-size: 1.12rem; letter-spacing: 2px; font-weight: 800; margin: 16px 0 10px; }
+    .card-meta { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--cream); }
+
+    /* Action Sections */
+    .grid-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 880px) { .grid-actions { grid-template-columns: 1fr; } }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--gold); color: #120c08; border-color: var(--gold); }
+
+    .toast { margin-top: 8px; font-size: 0.8rem; color: var(--gold); min-height: 18px; }
+
+    /* History */
+    .tx-list { list-style: none; display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
+    .tx-item {
+      background: #120c09;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+    .in { color: var(--green); font-weight: 800; }
+    .out { color: var(--red); font-weight: 800; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- CUSTOMER LOGIN BOX -->
+    <section id="loginSection" class="login-wrap">
+      <h2>☕ Customer Login</h2>
+      <p class="muted">আপনার নাম, ফোন/ইমেইল ও পাসওয়ার্ড দিয়ে ওয়ালেট ও কার্ডে প্রবেশ করুন।</p>
+
+      <label>Customer Name</label>
+      <input type="text" id="loginName" placeholder="Example: HR Habib" value="HR Habib" />
+
+      <label>Phone or Email</label>
+      <input type="text" id="loginContact" placeholder="017XXXXXXXX or user@mail.com" value="customer@coffeepay.local" />
+
+      <label>Password / PIN</label>
+      <input type="password" id="loginPass" placeholder="Enter password" value="123456" />
+
+      <button class="btn btn-gold" style="width:100%; margin-top:16px;" onclick="handleCustomerLogin()">Login to Wallet</button>
+      <div class="toast" id="loginMsg"></div>
+    </section>
+
+    <!-- MAIN WALLET & CARD DASHBOARD -->
+    <section id="dashboardSection" class="hidden">
+
+      <!-- Header -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo-box">☕</div>
+          <div>
+            <h1 id="dispCustomerName">Customer Wallet</h1>
+            <p id="dispCustomerContact">user@mail.com</p>
+          </div>
+        </div>
+
+        <div class="status-group">
+          <span class="badge warn" id="accStatusBadge">INACTIVE</span>
+          <span class="badge warn" id="verStatusBadge">UNVERIFIED</span>
+          <span class="badge unlim hidden" id="unlimBadge">UNLIMITED BALANCE ON</span>
+          <button class="btn btn-ghost" onclick="logoutCustomer()">Logout</button>
+        </div>
+      </header>
+
+      <!-- Top Row: Balances + Card -->
+      <div class="grid-top">
+        <!-- Balances & Active/Verify/Unlimited Controls -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Wallet Balances</span>
+            <span class="muted">BDT & Crypto (USDT)</span>
+          </div>
+
+          <div class="bal-grid">
+            <div class="bal-box">
+              <div class="lbl">BDT Balance (৳)</div>
+              <div class="val" id="balBdt">৳0.00</div>
+            </div>
+            <div class="bal-box">
+              <div class="lbl">USDT Crypto Balance</div>
+              <div class="val" id="balUsdt">0.00 USDT</div>
+            </div>
+          </div>
+
+          <div class="control-strip">
+            <button class="btn btn-green" id="btnActiveAcc" onclick="activateAccount()">Active Account</button>
+            <button class="btn btn-blue" id="btnVerifyAcc" onclick="verifyAccount()">Verify KYC</button>
+            <button class="btn btn-gold" id="btnUnlimited" onclick="toggleUnlimited()">Unlimited Balance: OFF</button>
+          </div>
+          <div class="toast" id="ctrlMsg"></div>
+        </div>
+
+        <!-- Card Script Panel -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Virtual Coffee Card</span>
+            <span class="badge warn" id="cardStatusBadge">CARD LOCKED</span>
+          </div>
+
+          <div class="virtual-card">
+            <div class="card-top">
+              <span class="card-brand">COFFEE PAY • PLATINUM</span>
+              <span class="muted" id="cardNetTag">bKash / Nagad / Bank / USDT</span>
+            </div>
+            <div class="card-num" id="cardNumberText">5482 •••• •••• 7960</div>
+            <div class="card-meta">
+              <div>
+                <div class="muted" style="font-size:0.68rem;">CARD HOLDER</div>
+                <strong id="cardHolderText">HR HABIB</strong>
+              </div>
+              <div>
+                <div class="muted" style="font-size:0.68rem;">EXP / CVV</div>
+                <strong id="cardExpText">12/29 • 796</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-strip">
+            <button class="btn btn-green" onclick="toggleCardActive()">Active / Freeze Card</button>
+            <button class="btn btn-ghost" onclick="toggleCardReveal()">Show / Hide Number</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Middle Row: Send / Received + bKash / Nagad / Bank / USDT -->
+      <div class="grid-actions">
+        <!-- Send & Received Form -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Send / Received Transfer</span>
+            <span class="muted">Instant Ledger</span>
+          </div>
+
+          <div class="tabs">
+            <button class="tab-btn active" id="tabSend" onclick="setFlow('SEND')">Send (পাঠান)</button>
+            <button class="tab-btn" id="tabReceive" onclick="setFlow('RECEIVED')">Received (গ্রহণ করুন)</button>
+          </div>
+
+          <label>Channel (bKash / Nagad / Bank / Crypto USDT)</label>
+          <select id="txMethod">
+            <option value="bKash">bKash</option>
+            <option value="Nagad">Nagad</option>
+            <option value="Bank">Bank</option>
+            <option value="USDT">Cryptocurrency (USDT)</option>
+          </select>
+
+          <label>Currency</label>
+          <select id="txCurrency">
+            <option value="BDT">BDT (৳)</option>
+            <option value="USDT">USDT ($)</option>
+          </select>
+
+          <label id="lblTarget">Receiver Number / Account / USDT Address</label>
+          <input type="text" id="txTarget" placeholder="017XXXXXXXX / A/C / TRC20 Address" />
+
+          <label>Reference / Note</label>
+          <input type="text" id="txRef" placeholder="Optional note or TxID" />
+
+          <label>Amount</label>
+          <input type="number" id="txAmount" placeholder="0.00" step="any" min="0" />
+
+          <button class="btn btn-gold" style="width:100%; margin-top:12px;" id="btnSubmitTx" onclick="submitTransaction()">Send Now</button>
+          <div class="toast" id="txMsg"></div>
+        </div>
+
+        <!-- Send & Received History -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Send & Received History</span>
+            <button class="btn btn-ghost" style="padding:5px 10px; font-size:0.74rem;" onclick="clearHistory()">Clear</button>
+          </div>
+          <ul class="tx-list" id="txList"></ul>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'coffee_customer_wallet_v1';
+
+    const defaultData = {
+      loggedIn: false,
+      customer: { name: 'HR Habib', contact: 'customer@coffeepay.local' },
+      isActive: false,
+      isVerified: false,
+      unlimited: false,
+      bdt: 15000,
+      usdt: 250,
+      card: {
+        active: false,
+        revealed: false,
+        number: '5482910488207960',
+        exp: '12/29',
+        cvv: '796'
+      },
+      history: []
+    };
+
+    let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
+    let flowMode = 'SEND';
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      renderAll();
+    }
+
+    function handleCustomerLogin() {
+      const name = document.getElementById('loginName').value.trim();
+      const contact = document.getElementById('loginContact').value.trim();
+      const pass = document.getElementById('loginPass').value.trim();
+      const msg = document.getElementById('loginMsg');
+
+      if (!name || !contact || !pass) {
+        msg.textContent = 'নাম, ফোন/ইমেইল এবং পাসওয়ার্ড দিন।';
+        return;
+      }
+
+      db.customer = { name, contact };
+      db.loggedIn = true;
+      msg.textContent = '';
+      saveDB();
+    }
+
+    function logoutCustomer() {
+      db.loggedIn = false;
+      saveDB();
+    }
+
+    function activateAccount() {
+      db.isActive = true;
+      document.getElementById('ctrlMsg').textContent = 'অ্যাকাউন্ট Active করা হয়েছে!';
+      saveDB();
+    }
+
+    function verifyAccount() {
+      db.isVerified = true;
+      document.getElementById('ctrlMsg').textContent = 'অ্যাকাউন্ট Verified (KYC Approved) করা হয়েছে!';
+      saveDB();
+    }
+
+    function toggleUnlimited() {
+      db.unlimited = !db.unlimited;
+      document.getElementById('ctrlMsg').textContent = db.unlimited
+        ? 'Unlimited Balance চালু হয়েছে (যে কোনো পরিমাণ Send করা যাবে)!'
+        : 'Unlimited Balance বন্ধ করা হয়েছে।';
+      saveDB();
+    }
+
+    function toggleCardActive() {
+      db.card.active = !db.card.active;
+      document.getElementById('ctrlMsg').textContent = db.card.active
+        ? 'Coffee Card Active করা হয়েছে!'
+        : 'Coffee Card Lock/Freeze করা হয়েছে।';
+      saveDB();
+    }
+
+    function toggleCardReveal() {
+      db.card.revealed = !db.card.revealed;
+      renderAll();
+    }
+
+    function setFlow(mode) {
+      flowMode = mode;
+      document.getElementById('tabSend').className = 'tab-btn' + (mode === 'SEND' ? ' active' : '');
+      document.getElementById('tabReceive').className = 'tab-btn' + (mode === 'RECEIVED' ? ' active' : '');
+      document.getElementById('lblTarget').textContent = mode === 'SEND'
+        ? 'Receiver Number / Account / USDT Address'
+        : 'Sender Number / Account / USDT Address';
+      document.getElementById('btnSubmitTx').textContent = mode === 'SEND' ? 'Send Now' : 'Record Received';
+    }
+
+    function submitTransaction() {
+      const msg = document.getElementById('txMsg');
+      if (!db.isActive) {
+        msg.textContent = 'আগে "Active Account" বাটনে ক্লিক করে অ্যাকাউন্ট Active করুন।';
+        return;
+      }
+
+      const method = document.getElementById('txMethod').value;
+      const currency = document.getElementById('txCurrency').value;
+      const target = document.getElementById('txTarget').value.trim();
+      const ref = document.getElementById('txRef').value.trim();
+      const amount = parseFloat(document.getElementById('txAmount').value);
+
+      if (!target || !amount || amount <= 0) {
+        msg.textContent = 'সঠিক অ্যাড্রেস/নম্বর এবং পরিমাণ লিখুন।';
+        return;
+      }
+
+      const key = currency === 'BDT' ? 'bdt' : 'usdt';
+
+      if (flowMode === 'SEND') {
+        if (!db.unlimited && db[key] < amount) {
+          msg.textContent = `পর্যাপ্ত ${currency} ব্যালেন্স নেই! (অথবা Unlimited Balance চালু করুন)`;
+          return;
+        }
+        if (!db.unlimited) {
+          db[key] -= amount;
+        }
+      } else {
+        if (!db.unlimited) {
+          db[key] += amount;
+        }
+      }
+
+      db.history.unshift({
+        id: 'CP-' + Date.now().toString().slice(-5),
+        flow: flowMode,
+        method,
+        currency,
+        amount,
+        target,
+        ref: ref || 'Instant',
+        time: new Date().toLocaleTimeString()
+      });
+
+      document.getElementById('txTarget').value = '';
+      document.getElementById('txRef').value = '';
+      document.getElementById('txAmount').value = '';
+      msg.textContent = `${flowMode} (${method}) সফলভাবে সম্পন্ন হয়েছে!`;
+      saveDB();
+    }
+
+    function clearHistory() {
+      db.history = [];
+      saveDB();
+    }
+
+    function formatCardNumber(num, revealed) {
+      if (revealed) {
+        return num.replace(/(\d{4})(?=\d)/g, '$1 ');
+      }
+      return `${num.slice(0, 4)} •••• •••• ${num.slice(-4)}`;
+    }
+
+    function renderAll() {
+      const loginSec = document.getElementById('loginSection');
+      const dashSec = document.getElementById('dashboardSection');
+
+      if (!db.loggedIn) {
+        loginSec.classList.remove('hidden');
+        dashSec.classList.add('hidden');
+        return;
+      }
+
+      loginSec.classList.add('hidden');
+      dashSec.classList.remove('hidden');
+
+      document.getElementById('dispCustomerName').textContent = db.customer.name;
+      document.getElementById('dispCustomerContact').textContent = db.customer.contact;
+
+      const accBadge = document.getElementById('accStatusBadge');
+      accBadge.textContent = db.isActive ? 'ACTIVE' : 'INACTIVE';
+      accBadge.className = 'badge ' + (db.isActive ? 'ok' : 'warn');
+
+      const verBadge = document.getElementById('verStatusBadge');
+      verBadge.textContent = db.isVerified ? 'VERIFIED' : 'UNVERIFIED';
+      verBadge.className = 'badge ' + (db.isVerified ? 'ok' : 'warn');
+
+      const unlimBadge = document.getElementById('unlimBadge');
+      const unlimBtn = document.getElementById('btnUnlimited');
+      if (db.unlimited) {
+        unlimBadge.classList.remove('hidden');
+        unlimBtn.textContent = 'Unlimited Balance: ON';
+        document.getElementById('balBdt').textContent = '∞ BDT';
+        document.getElementById('balUsdt').textContent = '∞ USDT';
+      } else {
+        unlimBadge.classList.add('hidden');
+        unlimBtn.textContent = 'Unlimited Balance: OFF';
+        document.getElementById('balBdt').textContent = '৳' + db.bdt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('balUsdt').textContent = db.usdt.toFixed(2) + ' USDT';
+      }
+
+      const cardBadge = document.getElementById('cardStatusBadge');
+      cardBadge.textContent = db.card.active ? 'CARD ACTIVE' : 'CARD LOCKED';
+      cardBadge.className = 'badge ' + (db.card.active ? 'ok' : 'warn');
+      document.getElementById('cardNumberText').textContent = formatCardNumber(db.card.number, db.card.revealed);
+      document.getElementById('cardHolderText').textContent = db.customer.name.toUpperCase();
+      document.getElementById('cardExpText').textContent = db.card.revealed ? `${db.card.exp} • ${db.card.cvv}` : `${db.card.exp} • •••`;
+
+      const list = document.getElementById('txList');
+      if (!db.history.length) {
+        list.innerHTML = '<li class="tx-item muted">কোনো Send বা Received লেনদেন নেই।</li>';
+      } else {
+        list.innerHTML = db.history.map(item => {
+          const isIn = item.flow === 'RECEIVED';
+          return `
+            <li class="tx-item">
+              <div>
+                <strong>${item.flow} • ${item.method}</strong>
+                <div class="muted">${item.target} (${item.ref}) • ${item.time}</div>
+              </div>
+              <div class="${isIn ? 'in' : 'out'}">
+                ${isIn ? '+' : '-'}${item.amount} ${item.currency}
+              </div>
+            </li>
+          `;
+        }).join('');
+      }
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
