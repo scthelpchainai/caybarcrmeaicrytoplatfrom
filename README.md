@@ -1,4 +1,4 @@
-# ☕ BALANCE EXCHANGE
+# ☕  BALANCE EXCHANGE
 
 **SCT COFFEE EXCHANGE** is a single-file (`index.html`) customer wallet, virtual card, and multi-channel transfer interface supporting **BDT** and **USDT** balances along with **bKash**, **Nagad**, **Bank**, and **Cryptocurrency (USDT)** flows.
 
